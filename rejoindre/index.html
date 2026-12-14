@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tu es invité dans la bande · Youhou</title>
+<title>Une invitation · Youhou</title>
 <meta name="description" content="Touche le lien pour rejoindre tes amis et organiser vos sorties.">
 <!-- Aperçu dans WhatsApp, iMessage, Telegram… (adresse complète remplie à la mise en ligne) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Youhou">
-<meta property="og:title" content="Tu es invité dans la bande 🎉">
+<!-- Point 415 : l'aperçu est le même pour tous les liens (il est lu sans la page) : il ne parle plus de « la bande », qui serait faux pour un voyage entre amis -->
+<meta property="og:title" content="Une invitation sur Youhou 🎉">
 <meta property="og:description" content="Touche le lien pour rejoindre tes amis et organiser vos sorties.">
 <meta property="og:image" content="https://studio-lab-app.github.io/apercu.jpg">
 <meta property="og:image:width" content="1200">
@@ -28,7 +29,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none;
 main { position: relative; max-width: 460px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column;
   padding: calc(20px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) calc(26px + env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); }
 .logo { display: flex; align-items: center; gap: 1px; font-size: 24px; font-weight: 800; }
-.logo i { width: 12px; height: 12px; margin-top: 4px; border-radius: 50%; background: var(--sun); display: block; }
+.logo i { width: 12px; height: 12px; margin-top: 4px; border-radius: 50%; background: var(--sun); display: block; position: relative; left: 0.015em; }  /* point 330 : soleil centré (le resserrement s'applique aussi après le « h ») */
 .body { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 0; }
 .dots { display: flex; margin-bottom: 26px; }
@@ -37,6 +38,8 @@ main { position: relative; max-width: 460px; min-height: 100vh; min-height: 100d
 .dots b:first-child { margin-left: 0; }
 .kicker { margin: 0; color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
 h1 { margin: 8px 0 0; font-size: 36px; line-height: 1.04; font-weight: 800; }
+/* Point 415 : les dates d'un voyage, en petit, juste sous le titre */
+.dates { margin: 10px 0 0; color: var(--muted); font-size: 15px; font-weight: 600; }
 .meta { margin: 12px 0 0; color: var(--muted); font-size: 15.5px; font-weight: 500; }
 .btn { width: 100%; display: flex; align-items: center; justify-content: center; min-height: 56px; border-radius: 999px; background: var(--sun);
   color: #1B1B3A; font-weight: 800; font-size: 17px; text-decoration: none; }
@@ -60,6 +63,7 @@ h1 { margin: 8px 0 0; font-size: 36px; line-height: 1.04; font-weight: 800; }
       <div class="dots" id="dots"></div>
       <p class="kicker">Invitation</p>
       <h1 class="d" id="band"><span class="skeleton">Quelqu'un t'invite dans la bande</span></h1>
+      <p class="dates hide" id="dates"></p>
       <p class="meta" id="meta"></p>
     </div>
     <!-- Point 135 : plus de gros bouton vers l'app (sans l'app, Safari disait « adresse pas valide ») -->
@@ -73,7 +77,7 @@ h1 { margin: 8px 0 0; font-size: 36px; line-height: 1.04; font-weight: 800; }
       <div class="dots"><b id="koEmoji" style="background:rgba(255,255,255,.08)">⏳</b></div>
       <p class="kicker">Oups</p>
       <h1 class="d" id="koTitle">Ce lien n'est plus valable</h1>
-      <p class="meta" id="koText">Les liens d'invitation durent 14 jours. Demande un nouveau lien à la personne qui t'a invité.</p>
+      <p class="meta" id="koText">Les liens d'invitation durent 14 jours. Demande un nouveau lien à la personne qui te l'a envoyé.</p>
     </div>
   </div>
 </main>
@@ -89,6 +93,28 @@ const token = (params.get("c") || location.hash.slice(1) || "").replace(/[^a-z0-
 const $ = id => document.getElementById(id);
 
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+// Les 5 tons des ronds de l'app (encre, sable, abricot, cerise douce, brume), choisis par le même mélange (djb2) ;
+// l'encre, sur ce fond nuit, prend le bleu nuit plus clair du soir de l'app
+const TONS = [["#4A4AA8", "#F4F1FA"], ["#F1DDBA", "#1B1B3A"], ["#F4C7A6", "#1B1B3A"], ["#F2C4CF", "#7A1238"], ["#D5DAEA", "#1B1B3A"]];
+function ton(nom) {
+  let h = 5381n;
+  for (const c of String(nom)) h = BigInt.asIntN(64, h * 33n + BigInt(c.codePointAt(0)));
+  const r = h % 5n;
+  return TONS[Number(r < 0n ? -r : r)];
+}
+// « du 3 au 10 avril », « du 28 juillet au 2 août », « du 28 décembre 2026 au 2 janvier 2027 », « à partir du 3 avril »
+function dates(debut, fin) {
+  if (!debut) return "";
+  const j = s => new Date(s + "T12:00:00Z");
+  const f = (d, o) => d.toLocaleDateString("fr-FR", { timeZone: "UTC", ...o });
+  const a = j(debut), b = fin ? j(fin) : null;
+  const jour = d => (d.getUTCDate() === 1 ? "1er" : String(d.getUTCDate()));
+  if (!b) return "à partir du " + jour(a) + " " + f(a, { month: "long" });
+  if (a.getUTCFullYear() !== b.getUTCFullYear())
+    return "du " + jour(a) + " " + f(a, { month: "long", year: "numeric" }) + " au " + jour(b) + " " + f(b, { month: "long", year: "numeric" });
+  if (a.getUTCMonth() !== b.getUTCMonth()) return "du " + jour(a) + " " + f(a, { month: "long" }) + " au " + jour(b) + " " + f(b, { month: "long" });
+  return a.getTime() === b.getTime() ? "le " + jour(a) + " " + f(a, { month: "long" }) : "du " + jour(a) + " au " + jour(b) + " " + f(b, { month: "long" });
+}
 function fail(emoji, title, text) {
   $("ok").classList.add("hide"); $("ko").classList.remove("hide");
   if (title) { $("koEmoji").textContent = emoji; $("koTitle").textContent = title; $("koText").textContent = text; }
@@ -105,20 +131,26 @@ else {
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
   .then(i => {
     // Bande fermée et limitée : 50 membres au plus ; plus d'arrivées pendant une dissolution
-    if (i.full) return fail("👥", "Cette bande est complète", "Une bande compte 50 membres au plus. Demande à la personne qui t'a invité de créer une autre bande.");
+    if (i.full) return fail("👥", "Cette bande est complète", "Une bande compte 50 membres au plus. Demande à la personne qui t'a envoyé le lien de créer une autre bande.");
     if (i.closing) return fail("🕊️", "Cette bande va fermer", "Son admin a lancé sa dissolution : on ne peut plus la rejoindre.");
-    const who = i.inviter || "Un ami";
-    $("band").innerHTML = esc(who) + " t'invite<br>dans " + esc(i.band);
+    const who = i.inviter || "Quelqu'un";
+    // Point 415 : un voyage « Juste des amis » : « Antoine t'invite au voyage à Tokyo » et ses dates, jamais le nom
+    // de sa petite bande cachée (« Voyage · Tokyo ») ; une vraie bande : comme avant
+    const voyageAmis = i.trip && i.cachee && i.destination;
+    const quoi = voyageAmis ? "au voyage à " + i.destination : "dans " + i.band;
+    $("band").innerHTML = esc(who) + " t'invite<br>" + esc(quoi);
+    const d = voyageAmis ? dates(i.debut, i.fin) : "";
+    $("dates").textContent = d; $("dates").classList.toggle("hide", !d);
     // Qui est déjà dedans : prénoms seulement (5 au plus), l'invitant en premier
     const names = i.names || [], rest = names.filter(n => n !== i.inviter), shown = rest.slice(0, 2), others = i.members - 1 - shown.length;
-    const colors = ["#4F9BF5", "#3FC46B", "#9B6BF2", "#F0436A", "#F2B33D", "#22B8C7"];
-    const color = n => colors[[...n].reduce((a, c) => a + c.codePointAt(0), 0) % colors.length];
-    $("dots").innerHTML = names.slice(0, 4).map(n => `<b style="background:${color(n)}">${esc(n.charAt(0).toUpperCase())}</b>`).join("");
+    // Point 415 : les ronds sans photo prennent les tons doux de l'app (avant : vert, bleu, violet vifs)
+    $("dots").innerHTML = names.slice(0, 4).map(n => { const [fond, encre] = ton(n);
+      return `<b style="background:${fond};color:${encre}">${esc(n.charAt(0).toUpperCase())}</b>`; }).join("");
     // « Octave, Karim et 2 autres sont déjà dedans » (sans répéter celui qui invite), comme dans l'app
     $("meta").textContent = (i.members <= 1 || !shown.length) ? "Tu seras parmi les premiers"
       : (others > 0 ? shown.join(", ") + ` et ${others} autre${others > 1 ? "s" : ""}` : shown.join(" et "))
         + (shown.length + Math.max(others, 0) > 1 ? " sont déjà dedans" : " est déjà dedans");
-    document.title = (i.inviter || "Un ami") + " t'invite dans « " + i.band + " » · Youhou";
+    document.title = voyageAmis ? who + " t'invite " + quoi + " · Youhou" : who + " t'invite dans « " + i.band + " » · Youhou";
   })
   .catch(() => fail());
 }

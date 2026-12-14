@@ -15,102 +15,168 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
 <style>
+/* Point 415 (maquette validée par Antoine le 14/12/2026) ; 14/12 « Oui, pour la partie claire » : la page entière est claire comme la
+   fiche d'une sortie dans l'app (fond crème, encre, cartes blanches), avec une lueur pêche douce derrière le logo et le titre ;
+   téléphone réglé en sombre : tout passe en nuit, aux mêmes places.
+   des réponses fines sans émoji, « Qui vient » avec des ronds. Le dégradé soleil est réservé à « Installer Youhou ». */
 @font-face { font-family: "Bricolage"; src: url(../fonts/BricolageGrotesque.ttf); font-weight: 200 800; font-display: swap; }
-:root { --bg: #FFF5EC; --card: #FFFFFF; --ink: #1C1220; --muted: #8D8090; --line: #F2E3D6; --soft: #F6EADF;
-        --accent: #FF4D6D; --ok: #2BB673; --sun: linear-gradient(100deg, #FFC24A, #FF7A3D 55%, #F0436A); }
+:root { --bg: #FBF5EE; --card: #FFFFFF; --ink: #1B1B3A; --muted: #8D8898; --sub: #7A7684; --line: #ECE4DB; --btn: #E4DBD1; --iti: #DDD3C8;
+        --nuit: #13133A; --creme: #FBF5EE; --sun: linear-gradient(100deg, #FFC24A, #FF7A3D 55%, #F0436A); color-scheme: light;
+        /* le haut, en clair : encre sur crème, une lueur pêche douce ; la capsule du +1 en pêche */
+        --h-fond: radial-gradient(120% 80% at 22% 8%, rgba(255,160,110,.30), rgba(255,160,110,0) 64%), var(--bg);
+        --h-ink: #1B1B3A; --h-sub: rgba(27,27,58,.62); --h-puce: rgba(27,27,58,.06); --cap-fond: #FFE6D6; --cap-ink: #B4532A; }
+/* Le soir (téléphone réglé en sombre) : tout passe en nuit, aux mêmes places (le haut avec sa lueur d'avant) */
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0D0A12; --card: #1A1520; --ink: #F6F1F8; --muted: #9C93A3; --line: #2A2330; --soft: #241D2B; --accent: #FF5C7C; }
+  :root { --bg: #101032; --card: #1E1F48; --ink: #F4EFE8; --muted: #A9A6B8; --sub: #A9A6B8; --line: #2C2E5A; --btn: #34366A; --iti: #3A3C70; color-scheme: dark;
+          --h-fond: radial-gradient(120% 70% at 30% 18%, rgba(240,82,90,.38), rgba(240,82,90,0) 60%),
+                    radial-gradient(90% 60% at 90% 100%, rgba(255,150,70,.20), rgba(255,150,70,0) 70%), var(--nuit);
+          --h-ink: #FFFFFF; --h-sub: rgba(251,245,238,.72); --h-puce: rgba(251,245,238,.12); --cap-fond: rgba(255,227,210,.16); --cap-ink: #FFD9C2; }
 }
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; min-width: 0; }
 html, body { margin: 0; background: var(--bg); color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; }
-.d { font-family: "Bricolage", Georgia, sans-serif; letter-spacing: -0.03em; }
+.d { font-family: "Bricolage", Georgia, sans-serif; }
 button, input { font: inherit; color: inherit; }
-button { border: 0; background: none; cursor: pointer; }
-main { max-width: 460px; min-height: 100vh; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 20px 40px; }
-.logo { display: flex; align-items: center; gap: 1px; letter-spacing: -0.03em; font-size: 22px; font-weight: 800; margin-bottom: 22px; }
-.logo i { width: 11px; height: 11px; margin-top: 4px; border-radius: 50%; background: var(--sun); display: block; }
-.kicker { margin: 0 0 4px; color: var(--muted); font-size: 15px; font-weight: 500; }
-h1 { margin: 0; font-size: 40px; line-height: 1.02; font-weight: 800; }
-.when { margin: 10px 0 0; font-size: 17px; font-weight: 600; }
-.detail { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
-.tag { display: inline-block; margin-bottom: 12px; padding: 5px 11px; border-radius: 99px; font-size: 12.5px; font-weight: 700;
-  color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.tag.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px; }
-.place { margin-top: 18px; display: flex; align-items: center; gap: 12px; }
-.place .pin { width: 42px; height: 42px; border-radius: 14px; background: var(--soft); display: grid; place-items: center; font-size: 20px; flex: none; }
-.place b { display: block; font-size: 16px; }
-.place span { color: var(--muted); font-size: 13.5px; }
-.place a { margin-left: auto; flex: none; color: #1B1B3A; background: var(--sun); border-radius: 99px; padding: 9px 14px; font-size: 13.5px; font-weight: 700; text-decoration: none; }
-h2 { margin: 28px 0 12px; font-size: 21px; font-weight: 800; }
-.name { width: 100%; min-height: 54px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); padding: 0 18px; font-size: 17px; font-weight: 500; outline: none; }
-.name:focus { border-color: var(--accent); }
-.answers { margin-top: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.answers button { min-height: 76px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); font-weight: 700; font-size: 14.5px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
-.answers button span { font-size: 22px; }
-.answers button.on { background: var(--sun); color: #1B1B3A; border-color: transparent; }
-.opt { width: 100%; text-align: left; margin-bottom: 10px; display: block; }
-.opt.on { border: 2px solid var(--accent); padding: 15px; }
-.opt b { font-size: 18px; display: block; }
-.opt small { color: var(--muted); font-size: 13.5px; display: block; margin-top: 2px; }
-.bar { height: 8px; border-radius: 99px; background: var(--soft); margin-top: 10px; overflow: hidden; }
-.bar i { display: block; height: 100%; background: var(--sun); border-radius: 99px; width: 0; transition: width .4s; }
-.opt .n { color: var(--muted); font-size: 13px; margin-top: 6px; }
-.who { margin-top: 18px; display: grid; gap: 10px; }
-.who div { font-size: 14.5px; } .who b { font-weight: 700; } .who span { color: var(--muted); }
-.msg { margin-top: 14px; font-size: 15px; font-weight: 600; min-height: 20px; }
-.msg.err { color: #D93A50; }
-.foot { margin-top: 34px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.5; }
+button { border: 0; background: none; cursor: pointer; padding: 0; }
+main { max-width: 460px; margin: 0 auto; min-height: 100vh; }
+/* Le haut */
+.hero { position: relative; padding: calc(22px + env(safe-area-inset-top)) 24px 26px; color: var(--h-ink); background: var(--h-fond); }
+.logo { font-size: 26px; font-weight: 800; letter-spacing: -1px; display: flex; align-items: center; }
+.logo i { display: inline-block; width: 15px; height: 15px; border-radius: 50%; background: var(--sun); margin: 5px 1px 0;
+  box-shadow: 0 0 0 1.5px rgba(251,245,238,.7); }
+@media (prefers-color-scheme: light) { .logo i { box-shadow: none; } }
+.cap { display: inline-flex; align-items: center; gap: 6px; margin-top: 22px; font-size: 13px; font-weight: 600; padding: 5px 10px;
+  border-radius: 99px; background: var(--cap-fond); color: var(--cap-ink); max-width: 100%; }
+.cap span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cap svg { flex: none; }
+.qui { margin-top: 22px; font-size: 15px; color: var(--h-sub); overflow-wrap: anywhere; }
+.cap + .qui { margin-top: 12px; }
+.titre { font-size: 40px; line-height: 1.02; font-weight: 800; letter-spacing: -1.2px; margin: 4px 0 0; overflow-wrap: anywhere; }
+/* Un titre long reste entier mais plus petit, pour que la réponse reste à portée de pouce */
+.titre.long { font-size: 30px; letter-spacing: -.8px; }
+.titre.tres-long { font-size: 25px; letter-spacing: -.5px; line-height: 1.08; }
+.date { margin-top: 10px; font-size: 16px; font-weight: 600; color: var(--h-ink); }
+.date span { color: var(--h-sub); font-weight: 500; }
+.etat { display: inline-block; margin-top: 12px; font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 99px;
+  background: var(--h-puce); color: var(--h-ink); }
+.detail { margin: 8px 0 0; font-size: 15px; color: var(--h-sub); overflow-wrap: anywhere; }
+/* Le bas */
+.body { padding: 18px 20px calc(30px + env(safe-area-inset-bottom)); }
+.lieu { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.lieu .pin { width: 36px; height: 36px; border-radius: 50%; background: #FFE9DC; display: grid; place-items: center; flex: none; }
+.lieu .txt { flex: 1; }
+.lieu b { display: block; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lieu small { display: block; font-size: 13px; color: var(--sub); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iti { flex: none; font-size: 13.5px; font-weight: 600; color: var(--ink); border: 1px solid var(--iti); border-radius: 99px; padding: 6px 11px; text-decoration: none; }
+h3 { font-size: 21px; font-weight: 800; letter-spacing: -.4px; margin: 24px 0 10px; overflow-wrap: anywhere; }
+.champ { width: 100%; height: 46px; border-radius: 14px; border: 1.5px solid var(--btn); background: var(--card); padding: 0 14px; font-size: 16px;
+  margin-bottom: 8px; outline: none; }
+.champ::placeholder { color: #A9A4B0; }
+.champ:focus { border-color: var(--ink); }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.seg button { height: 46px; border-radius: 14px; border: 1.5px solid var(--btn); background: var(--card); font-size: 15.5px; font-weight: 600; white-space: nowrap; }
+.seg button.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.seg button.on::before { content: "✓\00a0"; font-weight: 700; }
+/* Plusieurs plans (vote) : des cartes fines, la barre à l'encre */
+.opt { width: 100%; text-align: left; display: block; margin-bottom: 8px; padding: 12px 14px; border: 1.5px solid var(--btn); border-radius: 16px; background: var(--card); }
+.opt.on { border-color: var(--ink); }
+.opt b { display: block; font-size: 16px; overflow-wrap: anywhere; }
+.opt.on b::before { content: "✓\00a0"; }
+.opt small { display: block; color: var(--sub); font-size: 13px; margin-top: 2px; overflow-wrap: anywhere; }
+.bar { height: 6px; border-radius: 99px; background: var(--line); margin-top: 10px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--ink); border-radius: 99px; width: 0; transition: width .4s; }
+.opt .n { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+.msg { margin: 10px 0 0; font-size: 14.5px; font-weight: 600; color: #D93A50; }
+.msg:empty { display: none; }
+.lab { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; color: var(--muted); margin: 24px 0 10px; text-transform: uppercase; }
+.ronds { display: flex; flex-wrap: wrap; gap: 12px 16px; }
+.r { display: flex; flex-direction: column; align-items: center; gap: 9px; width: 58px; font-size: 12.5px; font-weight: 600; text-align: center; }
+.r .nom { width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.r .c { position: relative; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-weight: 700; }
+.r em { font-style: normal; font-weight: 500; color: var(--muted); font-size: 11.5px; margin-top: -3px; }
+.org { position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); font-size: 9.5px; font-weight: 700; color: #fff; background: var(--sun);
+  padding: 1px 6px; border-radius: 99px; white-space: nowrap; }
+.pt { box-shadow: inset 0 0 0 1.5px var(--bg); outline: 1.5px dashed #9C97A6; outline-offset: -1.5px; }
+.reste { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+.app { margin-top: 22px; border-radius: 18px; padding: 16px; background: var(--nuit); color: var(--creme); }
+/* Le soir, la carte nuit se perdrait dans le fond nuit : le fond des cartes et un fin contour */
+@media (prefers-color-scheme: dark) { .app { background: var(--card); box-shadow: inset 0 0 0 1px var(--btn); } }
+.app b { display: block; font-size: 16px; }
+.app small { display: block; font-size: 13px; color: rgba(251,245,238,.65); margin-top: 2px; line-height: 1.4; }
+.app .btns { display: flex; gap: 8px; margin-top: 12px; }
+.app a { flex: 1; height: 42px; border-radius: 99px; display: grid; place-items: center; font-size: 14.5px; text-decoration: none; }
+.app .installer { background: var(--sun); color: #1B1B3A; font-weight: 700; }
+.app .ouvrir { border: 1px solid rgba(251,245,238,.35); color: var(--creme); font-weight: 600; }
+.app .prive { margin-top: 10px; }
+.pied { margin-top: 22px; text-align: center; font-size: 13px; color: var(--muted); }
 .hide { display: none !important; }
-.err-page { padding-top: 40px; }
+/* Le lien d'un +1 retiré, une sortie qui n'existe plus : la même phrase qu'avant */
+.err-page { padding: calc(22px + env(safe-area-inset-top)) 24px 40px; }
+.err-page .logo { color: var(--ink); margin-bottom: 40px; }
+.err-page .titre { font-size: 36px; }
+.err-page .qui, .err-page .detail { color: var(--muted); }
 .heberge a { color: inherit; }
 .heberge { margin: 28px auto 8px; max-width: 520px; padding: 0 16px; text-align: center; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
 </style>
 </head>
 <body>
 <main>
-  <div class="logo d" aria-label="Youhou">youh<i></i>u</div>
-
   <div id="ok" class="hide">
-    <span class="tag" id="tag"></span>
-    <p class="kicker" id="kicker"></p>
-    <h1 class="d" id="title"></h1>
-    <p class="when" id="when"></p>
-    <p class="detail" id="detail"></p>
-    <div class="card place hide" id="place">
-      <div class="pin">📍</div>
-      <div><b id="pname"></b><span id="paddr"></span></div>
-      <a id="route" target="_blank" rel="noopener">Itinéraire</a>
+    <div class="hero">
+      <div class="logo d" aria-label="Youhou">youh<i></i>u</div>
+      <!-- Le lien personnel d'un +1 : « +1 d'Antoine », puis « Antoine t'emmène » -->
+      <div class="cap hide" id="cap"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 14c.6-2.8 2.6-4 5-4s4.4 1.2 5 4M13 4v5M10.5 6.5h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span id="capTxt"></span></div>
+      <div class="qui" id="qui"></div>
+      <h1 class="titre d" id="title"></h1>
+      <div class="date" id="when"></div>
+      <div class="etat hide" id="etat"></div>
+      <p class="detail hide" id="detail"></p>
     </div>
-
-    <h2 class="d" id="ask"></h2>
-    <input class="name" id="name" placeholder="Ton prénom" maxlength="40" autocomplete="given-name">
-
-    <div id="single" class="hide">
-      <div class="answers">
-        <button data-a="yes"><span>👍</span>Je viens</button>
-        <button data-a="maybe"><span>🤔</span>Peut-être</button>
-        <button data-a="no"><span>🙅</span>Non</button>
+    <div class="body">
+      <div class="lieu hide" id="place">
+        <span class="pin" aria-hidden="true"><svg width="14" height="18" viewBox="0 0 14 18"><path d="M7 17s6-6.2 6-10A6 6 0 0 0 1 7c0 3.8 6 10 6 10z" fill="#FF7A3D"/><circle cx="7" cy="7" r="2.3" fill="#fff"/></svg></span>
+        <div class="txt"><b id="pname"></b><small id="paddr"></small></div>
+        <a class="iti" id="route" target="_blank" rel="noopener">Itinéraire</a>
       </div>
+
+      <h3 class="d" id="ask"></h3>
+      <input class="champ" id="name" placeholder="Ton prénom" maxlength="40" autocomplete="given-name">
+      <div id="single" class="hide">
+        <div class="seg">
+          <button data-a="yes">Je viens</button>
+          <button data-a="maybe">Peut-être</button>
+          <button data-a="no">Non</button>
+        </div>
+      </div>
+      <div id="plans" class="hide"></div>
+      <p class="msg" id="msg"></p>
+
+      <div id="who"></div>
+
+      <div class="app hide" id="app">
+        <b>Avec l'app, tu as la soirée et l'album.</b>
+        <small>« En route », « Je suis là » et les photos de la soirée.</small>
+        <div class="btns">
+          <a class="installer" id="installer" href="#">Installer Youhou</a>
+          <a class="ouvrir" id="ouvrir" href="#">Ouvrir dans l'app</a>
+        </div>
+        <small id="prive" class="prive hide">Youhou est en test privé : demande à la personne qui t'a envoyé le lien de t'ajouter au test. Ensuite, reviens ici et touche « Ouvrir dans l'app ».</small>
+      </div>
+
+      <p class="pied">Pas besoin d'installer l'app pour répondre.</p>
     </div>
-    <div id="plans" class="hide"></div>
-
-    <p class="msg" id="msg"></p>
-    <div class="who" id="who"></div>
-
-    <p class="foot">Pas besoin d'installer l'app pour répondre.<br>L'app Youhou est en test privé.</p>
   </div>
 
   <!-- Point 162 : le lien d'un +1 retiré (ou d'une sortie annulée) : seulement cette phrase, sans la sortie ni le lieu -->
   <div id="perime" class="hide err-page">
-    <h1 class="d">Cette invitation n'est plus valable</h1>
+    <div class="logo d" aria-label="Youhou">youh<i></i>u</div>
+    <h1 class="titre d">Cette invitation n'est plus valable</h1>
   </div>
 
   <div id="ko" class="hide err-page">
-    <p class="kicker">Oups</p>
-    <h1 class="d">Cette sortie n'existe plus</h1>
+    <div class="logo d" aria-label="Youhou">youh<i></i>u</div>
+    <p class="qui">Oups</p>
+    <h1 class="titre d">Cette sortie n'existe plus</h1>
     <p class="detail">Elle a peut-être été annulée. Demande un nouveau lien à la personne qui l'a proposée.</p>
   </div>
 </main>
@@ -142,16 +208,38 @@ const plus = (new URLSearchParams(location.search).get("p") || "").replace(/[^0-
 let plusInfo = null;
 
 // « 19 h 30 », « 20 h » (comme dans l'app, point 193 ; espaces insécables)
-function heure(d) {
-  const h = d.getHours(), m = d.getMinutes();
-  return m === 0 ? `${h}\u00a0h` : `${h}\u00a0h\u00a0${String(m).padStart(2, "0")}`;
+// Point 282 : l'heure du lieu de la sortie (son fuseau), quel que soit le fuseau du téléphone qui ouvre le lien
+function heure(d, tz) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("fr-FR", { hour: "numeric", minute: "numeric", hourCycle: "h23", timeZone: tz })
+    .formatToParts(d).map(x => [x.type, x.value]));
+  const h = Number(p.hour), m = Number(p.minute);
+  return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, "0")}`;
 }
-function when(iso) {
+// Point 415 : « mardi 15 décembre · 17 h » (le point plus clair), comme la maquette
+function when(iso, tz) {
   if (!iso) return "";
   const d = new Date(iso);
-  const s = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " à " +
-            heure(d);
-  return s.charAt(0).toUpperCase() + s.slice(1);
+  tz = tz || "Europe/Paris";
+  return esc(d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: tz })) + " <span>·</span> " + esc(heure(d, tz));
+}
+
+// Les ronds sans photo : les 5 tons de l'app (encre, sable, abricot, cerise douce, brume), choisis par le même mélange (djb2)
+const TONS = [["#1B1B3A", "#FBF5EE"], ["#F1DDBA", "#1B1B3A"], ["#F4C7A6", "#1B1B3A"], ["#F2C4CF", "#7A1238"], ["#D5DAEA", "#1B1B3A"]];
+function ton(nom) {
+  let h = 5381n;
+  for (const c of String(nom)) h = BigInt.asIntN(64, h * 33n + BigInt(c.codePointAt(0)));
+  const r = h % 5n;
+  const i = Number(r < 0n ? -r : r);
+  // Le soir, le rond encre se perdrait dans le fond nuit : un bleu nuit plus clair (comme l'app)
+  if (i === 0 && matchMedia("(prefers-color-scheme: dark)").matches) return ["#4A4AA8", "#F4F1FA"];
+  return TONS[i];
+}
+function rond(a) {
+  const [fond, encre] = ton(a.name || "?");
+  const initiale = esc((String(a.name || "?").trim()[0] || "?").toUpperCase());
+  const nom = a.moi ? "Toi" : esc(a.name);
+  return `<div class="r"><span class="c${a.guest ? " pt" : ""}" style="background:${fond};color:${encre}">${initiale}${a.org ? '<span class="org">organise</span>' : ""}</span>`
+    + `<span class="nom">${nom}</span>${a.moi && plusInfo ? "<em>+1</em>" : ""}</div>`;
 }
 
 function render() {
@@ -160,23 +248,32 @@ function render() {
   const closed = o.status !== "open";
   // Point 173 : la sortie passée (terminée, ou 6 h après le début) : les réponses sont figées, plus de boutons
   const passe = o.status !== "cancelled" && (o.status === "done" || (o.starts_at && Date.now() > new Date(o.starts_at).getTime() + 6 * 3600e3));
-  // Les étapes, comme dans l'app : Qui vient ? / Vote en cours → Confirmée → Réservée → C'est passé
-  $("tag").textContent = passe ? "C'est passé" : o.reserved ? "Réservée" : closed ? "Confirmée" : (single ? "Qui vient ?" : "Vote en cours");
-  $("tag").className = "tag" + (closed ? " ok" : "");
-  $("kicker").textContent = `${o.host || "Quelqu'un"} propose à ${o.band}`;
+  // Les étapes, comme dans l'app ; « Qui vient ? » (le cas ordinaire) n'a plus d'étiquette (point 415)
+  const etat = passe ? "C'est passé" : o.reserved ? "Réservée" : closed ? "Confirmée" : (single ? "" : "Vote en cours");
+  $("etat").textContent = etat; $("etat").classList.toggle("hide", !etat);
+  const hote = o.host || "Quelqu'un";
+  // Point 415 : le lien d'un +1 : « +1 d'Antoine », « Antoine t'emmène ». Une sortie « Juste des amis » : « Antoine t'invite »,
+  // jamais le nom de sa petite bande cachée (la base ne le donne plus, 0271). Une sortie de bande : « Antoine propose à Brothers »
+  const par = (plusInfo && plusInfo.par) || hote;
+  $("cap").classList.toggle("hide", !plusInfo);
+  $("capTxt").textContent = (/^[aeiouyéèêâîôûh]/i.test(par) ? "+1 d'" : "+1 de ") + par;
+  $("qui").textContent = plusInfo ? `${par} t'emmène` : (o.cachee || !o.band) ? `${hote} t'invite` : `${hote} propose à ${o.band}`;
   $("title").textContent = o.title;
+  $("title").classList.toggle("long", o.title.length > 28 && o.title.length <= 60);
+  $("title").classList.toggle("tres-long", o.title.length > 60);
   // Réservé : l'heure et le nombre de personnes (jamais le nom de la réservation)
-  $("when").textContent = when(o.starts_at) + (o.reserved && o.reserved.size ? ` · réservé pour ${o.reserved.size} personne${o.reserved.size > 1 ? "s" : ""}` : "");
+  $("when").innerHTML = when(o.starts_at, o.fuseau) + (o.reserved && o.reserved.size ? ` <span>·</span> réservé pour ${o.reserved.size} personne${o.reserved.size > 1 ? "s" : ""}` : "");
   // Anciennes sorties à un plan : le lieu ou le détail était écrit à la main dans le premier plan
   const legacy = single && !o.detail && !o.place && o.options.length ? o.options[0].label : "";
-  $("detail").textContent = o.detail || (legacy ? "📍 " + legacy : "");
+  $("detail").textContent = o.detail || legacy;
+  $("detail").classList.toggle("hide", !(o.detail || legacy));
   if (o.place && o.place.prive) {
     // Point 199 (JURIDIQUE § 6.16) : chez quelqu'un. « Chez Karim · Boulogne-Billancourt » ; l'adresse seulement sur le lien
     // personnel d'un +1, après son « Je viens » (jamais par le lien général, qui se transfère)
     $("place").classList.remove("hide");
     $("pname").textContent = o.place.name + (o.place.ville ? ` · ${o.place.ville}` : "");
     $("paddr").textContent = o.place.address
-      || (plusInfo ? "L'adresse s'affiche quand tu as répondu « Je viens »." : `L'adresse sera donnée par ${o.place.donnee_par || o.host || "la personne qui organise"}.`);
+      || (plusInfo ? "L'adresse s'affiche quand tu as répondu « Je viens »." : `L'adresse sera donnée par ${o.place.donnee_par || o.host || "la personne qui organise"}.`);
     const ok = o.place.lat != null && o.place.lng != null;
     $("route").classList.toggle("hide", !ok);
     // Aux coordonnées, jamais par le nom (« Chez Karim » n'est pas un lieu à chercher)
@@ -187,62 +284,73 @@ function render() {
     $("place").classList.remove("hide");
     $("pname").textContent = o.place.name;
     $("paddr").textContent = o.place.address || "";
+    $("paddr").classList.toggle("hide", !o.place.address);
     $("route").classList.remove("hide");
     const q = encodeURIComponent(`${o.place.name} ${o.place.address || ""}`);
     $("route").href = /iPhone|iPad|Mac/.test(navigator.userAgent)
       ? `https://maps.apple.com/?q=${encodeURIComponent(o.place.name)}&ll=${o.place.lat},${o.place.lng}`
       : `https://www.google.com/maps/search/?api=1&query=${q}`;
   }
-  document.title = `${o.title} · ${o.band}`;
+  // Le titre de l'onglet : jamais le nom d'une bande cachée
+  document.title = o.band && !o.cachee ? `${o.title} · ${o.band}` : `${o.title} · Youhou`;
+  // Point 415 : le +1 n'a pas de champ prénom (on le connaît déjà) ; « Tu viens, Anthony ? »
+  $("name").classList.toggle("hide", !!plusInfo);
 
   if (single) {
-    $("ask").textContent = passe ? "La sortie est passée" : "Tu viens ?";
+    $("ask").textContent = passe ? "La sortie est passée" : plusInfo ? `Tu viens, ${plusInfo.prenom} ?` : "Tu viens ?";
     if (passe) { $("single").classList.add("hide"); $("name").classList.add("hide"); }
     else $("single").classList.remove("hide");
+    // Ma réponse : ma ligne (« moi », 0271), sinon mon prénom (une base sans la 0271)
+    const moi = o.answers.find(a => a.moi);
     const me = ($("name").value || "").trim().toLowerCase();
-    const myAnswer = me && o.answers.find(a => a.guest && a.name.trim().toLowerCase() === me);
-    mine = myAnswer ? myAnswer.answer : mine;
+    const parNom = !moi && me && o.answers.find(a => a.guest && a.name.trim().toLowerCase() === me);
+    mine = moi ? moi.answer : parNom ? parNom.answer : mine;
     document.querySelectorAll("#single button").forEach(b => b.classList.toggle("on", b.dataset.a === mine));
-    const groups = [["yes", "Viennent"], ["maybe", "Peut-être"], ["no", "Ne viennent pas"]];
-    $("who").innerHTML = groups.map(([k, label]) => {
-      const names = o.answers.filter(a => a.answer === k).map(a => a.name);
-      return names.length ? `<div><b>${label} · ${names.length}</b><br><span>${names.map(esc).join(", ")}</span></div>` : "";
+    const groupes = [["yes", "Qui vient"], ["maybe", "Peut-être"], ["no", "Ne viennent pas"]];
+    $("who").innerHTML = groupes.map(([k, titre]) => {
+      // L'organisateur en premier (« organise » sous son rond)
+      const qui = o.answers.filter(a => a.answer === k).map(a => ({ ...a, org: a.org ?? (!a.guest && a.name === o.host) }))
+        .sort((x, y) => (y.org ? 1 : 0) - (x.org ? 1 : 0));
+      return qui.length ? `<div class="lab">${titre} · ${qui.length}</div><div class="ronds">${qui.map(rond).join("")}</div>` : "";
     }).join("") + total();
   } else {
     $("ask").textContent = closed ? "Le plan choisi" : "Vote pour ton plan";
     $("plans").classList.remove("hide");
-    const total = Math.max(1, o.options.reduce((s, x) => s + x.votes, 0));
+    const somme = Math.max(1, o.options.reduce((s, x) => s + x.votes, 0));
     const best = Math.max(...o.options.map(x => x.votes));
     // Clos : le plan retenu par l'organisateur (égalité comprise), sinon le plan en tête
     const list = closed ? (o.chosen ? o.options.filter(x => x.id === o.chosen) : o.options.filter(x => x.votes === best)) : o.options;
     $("plans").innerHTML = list.map(x => `
-      <button class="card opt ${mine === x.id ? "on" : ""}" data-id="${x.id}" ${closed ? "disabled" : ""}>
+      <button class="opt ${mine === x.id ? "on" : ""}" data-id="${x.id}" ${closed ? "disabled" : ""}>
         <b>${esc(x.label)}</b>
-        ${x.place ? `<small>📍 ${esc(x.place)}${x.address ? " · " + esc(x.address) : ""}</small>` : ""}
+        ${x.place ? `<small>${esc(x.place)}${x.address ? " · " + esc(x.address) : ""}</small>` : ""}
         ${x.detail ? `<small>${esc(x.detail)}</small>` : ""}
-        <div class="bar"><i style="width:${Math.round(100 * x.votes / total)}%"></i></div>
+        <div class="bar"><i style="width:${Math.round(100 * x.votes / somme)}%"></i></div>
         <div class="n">${x.votes} vote${x.votes > 1 ? "s" : ""}</div>
       </button>`).join("");
     document.querySelectorAll("#plans .opt").forEach(b => b.onclick = () => vote(b.dataset.id));
     if (closed) $("name").classList.add("hide");
     $("who").innerHTML = total();
   }
+  carteApp();
 }
 
-// Le total : les membres de la bande qui n'ont pas encore répondu (les invités par lien ne se comptent pas d'avance)
+// Le total : les membres de la bande qui n'ont pas encore répondu (les invités par lien ne se comptent pas d'avance) ;
+// jamais pour une sortie « Juste des amis » (il nommerait la bande cachée)
 function total() {
-  const o = data, m = o.members || 0, p = o.pending || 0, band = esc(o.band);
-  if (m <= 1) return "";
-  const line = p === 0 ? `Toute la bande a répondu ✅ (${m} membres)`
-             : `${p} membre${p > 1 ? "s" : ""} de ${band} sur ${m} ${p > 1 ? "n'ont" : "n'a"} pas encore répondu`;
-  return `<div><span>${line}</span></div>`;
+  const o = data, m = o.members || 0, p = o.pending || 0;
+  if (m <= 1 || o.cachee || !o.band) return "";
+  const line = p === 0 ? `Toute la bande a répondu (${m} membres)`
+             : `${p} membre${p > 1 ? "s" : ""} de ${esc(o.band)} sur ${m} ${p > 1 ? "n'ont" : "n'a"} pas encore répondu`;
+  return `<p class="reste">${line}</p>`;
 }
 
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
 function needName() {
+  if (plusInfo) return plusInfo.prenom;
   const n = $("name").value.trim();
-  if (!n) { $("msg").textContent = "Écris d'abord ton prénom 🙂"; $("msg").className = "msg err"; $("name").focus(); return null; }
+  if (!n) { $("msg").textContent = "Écris d'abord ton prénom."; $("name").focus(); return null; }
   store.set("prenom", n);
   return n;
 }
@@ -250,14 +358,12 @@ function needName() {
 async function answer(a) {
   const n = needName(); if (!n) return;
   mine = a; render();
+  $("msg").textContent = "";
   try {
     if (plusInfo) await rpc("plus_un_repond", { lien: plus, answer: a });
     else await rpc("outing_guest_respond", { share, name: n, answer: a, cle, plus: plus.length === 32 ? plus : null });
-    $("msg").className = "msg";
-    $("msg").textContent = a === "yes" ? `C'est noté, ${n} ! À tout à l'heure 🎉` : a === "maybe" ? `Noté, ${n}. Tu peux changer d'avis ici.` : `Dommage, ${n}. La prochaine fois !`;
     await load();
   } catch (e) {
-    $("msg").className = "msg err";
     $("msg").textContent = /terminée/.test(String(e && e.message || "")) ? "La sortie est passée : les réponses sont figées." : "Impossible d'enregistrer. Réessaie.";
     if (/terminée/.test(String(e && e.message || ""))) await load();
   }
@@ -266,15 +372,25 @@ async function answer(a) {
 async function vote(id) {
   const n = needName(); if (!n) return;
   mine = id; render();
+  $("msg").textContent = "";
   try {
     await rpc("outing_guest_vote", { share, option: id, name: n, cle });
-    $("msg").className = "msg"; $("msg").textContent = `C'est noté, ${n} ! Tu peux changer d'avis tant que le vote est ouvert.`;
     await load();
-  } catch (e) { $("msg").className = "msg err"; $("msg").textContent = "Le vote est fermé ou impossible. Réessaie."; }
+  } catch (e) { $("msg").textContent = "Le vote est fermé ou impossible. Réessaie."; }
 }
 
 document.querySelectorAll("#single button").forEach(b => b.onclick = () => answer(b.dataset.a));
 $("name").addEventListener("input", () => { $("msg").textContent = ""; });
+
+// Point 386 : la carte de l'app, une fois la réponse donnée. Le lien porte le jeton de la sortie et la clé de ce
+// navigateur (ou le lien personnel du +1) : une fois connecté, l'app rattache la réponse au compte, une seule fois.
+function carteApp() {
+  // Après « Non », rien à ouvrir dans l'app ; la sortie passée garde la carte (l'album)
+  if (!mine || mine === "no") return $("app").classList.add("hide");
+  $("ouvrir").href = plusInfo ? `sorties://sortie?s=${share}&p=${plus}` : `sorties://sortie?s=${share}&c=${cle}`;
+  $("app").classList.remove("hide");
+}
+$("installer").onclick = e => { e.preventDefault(); $("prive").classList.remove("hide"); };
 
 function perime() {
   $("ok").classList.add("hide"); $("ko").classList.add("hide"); $("perime").classList.remove("hide");
@@ -283,13 +399,12 @@ async function load() {
   if (plus.length === 32 && !plusInfo) {
     // Une vraie erreur (réseau) reste une erreur ; seul « ce code n'existe plus » donne la page « plus valable »
     plusInfo = await rpc("plus_un_public", { lien: plus });
-    if (plusInfo && plusInfo.prenom) { $("name").value = plusInfo.prenom; $("name").readOnly = true; }
-    else { plusInfo = null; return perime(); }   // point 162 : +1 retiré : rien de la sortie
+    if (!(plusInfo && plusInfo.prenom)) { plusInfo = null; return perime(); }   // point 162 : +1 retiré : rien de la sortie
   }
-  // Le lien personnel d'un +1 est envoyé (point 199 : l'adresse d'un domicile seulement pour lui, après son « Je viens ») ;
-  // une base sans la 0185 : l'ancienne forme
+  // Le lien personnel d'un +1 (point 199 : l'adresse d'un domicile seulement pour lui, après son « Je viens ») ; le code de ce
+  // navigateur (point 415 : « moi », sa propre ligne) ; une base plus ancienne : l'ancienne forme
   data = plusInfo ? await rpc("outing_public", { share, cle, plus }).catch(() => rpc("outing_public", { share }))
-                  : await rpc("outing_public", { share });
+                  : await rpc("outing_public", { share, cle }).catch(() => rpc("outing_public", { share }));
   if (plus.length === 32 && data && data.status === "cancelled") return perime();   // sortie annulée
   render();
 }
