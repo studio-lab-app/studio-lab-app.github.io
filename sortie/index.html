@@ -314,7 +314,7 @@ function render() {
       return qui.length ? `<div class="lab">${titre} · ${qui.length}</div><div class="ronds">${qui.map(rond).join("")}</div>` : "";
     }).join("") + total();
   } else {
-    $("ask").textContent = closed ? "Le plan choisi" : "Vote pour ton plan";
+    $("ask").textContent = closed ? "L'idée choisie" : "Vote pour ton idée";
     $("plans").classList.remove("hide");
     const somme = Math.max(1, o.options.reduce((s, x) => s + x.votes, 0));
     const best = Math.max(...o.options.map(x => x.votes));
