@@ -62,26 +62,26 @@ h1 { margin: 8px 0 0; font-size: 36px; line-height: 1.04; font-weight: 800; }
     <div class="mid">
       <div class="dots" id="dots"></div>
       <p class="kicker">Invitation</p>
-      <h1 class="d" id="band"><span class="skeleton">Quelqu'un t'invite dans la bande</span></h1>
+      <h1 class="d" id="band"><span class="skeleton" data-en="Someone invites you to their group">Quelqu'un t'invite dans la bande</span></h1>
       <p class="dates hide" id="dates"></p>
       <p class="meta" id="meta"></p>
     </div>
     <!-- Point 135 : plus de gros bouton vers l'app (sans l'app, Safari disait « adresse pas valide ») -->
-    <p class="test"><span class="sun"></span>Youhou est en test privé. Demande à Antoine de t'ajouter, puis rouvre ce lien.</p>
-    <p class="small">Pour répondre à une sortie, pas besoin de l'app : demande le lien de la sortie.</p>
+    <p class="test"><span class="sun"></span><span data-en="Youhou is in private testing. Ask Antoine to add you, then open this link again.">Youhou est en test privé. Demande à Antoine de t'ajouter, puis rouvre ce lien.</span></p>
+    <p class="small" data-en="To reply to a plan, you don't need the app: ask for the plan's link.">Pour répondre à une sortie, pas besoin de l'app : demande le lien de la sortie.</p>
     <!-- Le seul endroit qui tente d'ouvrir l'app, et seulement si on le touche -->
-    <a class="already" id="open" href="#">J'ai déjà l'app ›</a>
+    <a class="already" id="open" href="#" data-en="I already have the app ›">J'ai déjà l'app ›</a>
   </div>
   <div class="body hide" id="ko">
     <div class="mid">
       <div class="dots"><b id="koEmoji" style="background:rgba(255,255,255,.08)">⏳</b></div>
-      <p class="kicker">Oups</p>
-      <h1 class="d" id="koTitle">Ce lien n'est plus valable</h1>
-      <p class="meta" id="koText">Les liens d'invitation durent 14 jours. Demande un nouveau lien à la personne qui te l'a envoyé.</p>
+      <p class="kicker" data-en="Oops">Oups</p>
+      <h1 class="d" id="koTitle" data-en="This link is no longer valid">Ce lien n'est plus valable</h1>
+      <p class="meta" id="koText" data-en="Invitation links last 14 days. Ask the person who sent it for a new link.">Les liens d'invitation durent 14 jours. Demande un nouveau lien à la personne qui te l'a envoyé.</p>
     </div>
   </div>
 </main>
-<p class="heberge">Pages hébergées par GitHub Pages : GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. Contact : <a href="https://support.github.com/contact">support.github.com/contact</a>.</p>
+<p class="heberge" data-en-html="Pages hosted by GitHub Pages: GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States. Contact: &lt;a href=&quot;https://support.github.com/contact&quot;&gt;support.github.com/contact&lt;/a&gt;.">Pages hébergées par GitHub Pages : GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. Contact : <a href="https://support.github.com/contact">support.github.com/contact</a>.</p>
 
 <script>
 // Seule la clé PUBLIQUE est ici : elle n'ouvre que la fonction invite_info (bande, prénom de l'invitant, nombre de membres).
@@ -91,6 +91,16 @@ const KEY = "sb_publishable_IsHpDsR5AxialEX49HvbEw_gaTUX8NP";
 const params = new URLSearchParams(location.search);
 const token = (params.get("c") || location.hash.slice(1) || "").replace(/[^a-z0-9]/gi, "").toLowerCase();
 const $ = id => document.getElementById(id);
+// Point 477 : la page suit la langue du téléphone de l'invité : français si le téléphone est en français, anglais sinon
+// (prénoms, noms de bande et destinations ne sont jamais traduits)
+const EN = !/^fr\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "fr");
+const L = (fr, en) => EN ? en : fr;
+if (EN) {
+  document.documentElement.lang = "en";
+  document.querySelectorAll("[data-en]").forEach(e => { e.textContent = e.dataset.en; });
+  document.querySelectorAll("[data-en-html]").forEach(e => { e.innerHTML = e.dataset.enHtml; });
+  document.title = "An invitation · Youhou";
+}
 
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 // Les 5 tons des ronds de l'app (encre, sable, abricot, cerise douce, brume), choisis par le même mélange (djb2) ;
@@ -105,6 +115,7 @@ function ton(nom) {
 // « du 3 au 10 avril », « du 28 juillet au 2 août », « du 28 décembre 2026 au 2 janvier 2027 », « à partir du 3 avril »
 function dates(debut, fin) {
   if (!debut) return "";
+  if (EN) return datesEn(debut, fin);
   const j = s => new Date(s + "T12:00:00Z");
   const f = (d, o) => d.toLocaleDateString("fr-FR", { timeZone: "UTC", ...o });
   const a = j(debut), b = fin ? j(fin) : null;
@@ -114,6 +125,17 @@ function dates(debut, fin) {
     return "du " + jour(a) + " " + f(a, { month: "long", year: "numeric" }) + " au " + jour(b) + " " + f(b, { month: "long", year: "numeric" });
   if (a.getUTCMonth() !== b.getUTCMonth()) return "du " + jour(a) + " " + f(a, { month: "long" }) + " au " + jour(b) + " " + f(b, { month: "long" });
   return a.getTime() === b.getTime() ? "le " + jour(a) + " " + f(a, { month: "long" }) : "du " + jour(a) + " au " + jour(b) + " " + f(b, { month: "long" });
+}
+// Anglais : « 3–10 April », « 28 July – 2 August », « 28 December 2026 – 2 January 2027 », « from 3 April »
+function datesEn(debut, fin) {
+  const j = s => new Date(s + "T12:00:00Z");
+  const f = (d, o) => d.toLocaleDateString("en-GB", { timeZone: "UTC", ...o });
+  const a = j(debut), b = fin ? j(fin) : null;
+  if (!b) return "from " + f(a, { day: "numeric", month: "long" });
+  if (a.getUTCFullYear() !== b.getUTCFullYear())
+    return f(a, { day: "numeric", month: "long", year: "numeric" }) + " – " + f(b, { day: "numeric", month: "long", year: "numeric" });
+  if (a.getUTCMonth() !== b.getUTCMonth()) return f(a, { day: "numeric", month: "long" }) + " – " + f(b, { day: "numeric", month: "long" });
+  return a.getTime() === b.getTime() ? "on " + f(a, { day: "numeric", month: "long" }) : a.getUTCDate() + "–" + f(b, { day: "numeric", month: "long" });
 }
 function fail(emoji, title, text) {
   $("ok").classList.add("hide"); $("ko").classList.remove("hide");
@@ -131,14 +153,14 @@ else {
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
   .then(i => {
     // Bande fermée et limitée : 50 membres au plus ; plus d'arrivées pendant une dissolution
-    if (i.full) return fail("👥", "Cette bande est complète", "Une bande compte 50 membres au plus. Demande à la personne qui t'a envoyé le lien de créer une autre bande.");
-    if (i.closing) return fail("🕊️", "Cette bande va fermer", "Son admin a lancé sa dissolution : on ne peut plus la rejoindre.");
-    const who = i.inviter || "Quelqu'un";
+    if (i.full) return fail("👥", L("Cette bande est complète", "This group is full"), L("Une bande compte 50 membres au plus. Demande à la personne qui t'a envoyé le lien de créer une autre bande.", "A group has 50 members at most. Ask the person who sent you the link to create another group."));
+    if (i.closing) return fail("🕊️", L("Cette bande va fermer", "This group is closing"), L("Son admin a lancé sa dissolution : on ne peut plus la rejoindre.", "Its admin is closing it: it can't be joined any more."));
+    const who = i.inviter || L("Quelqu'un", "Someone");
     // Point 415 : un voyage « Juste des amis » : « Antoine t'invite au voyage à Tokyo » et ses dates, jamais le nom
     // de sa petite bande cachée (« Voyage · Tokyo ») ; une vraie bande : comme avant
     const voyageAmis = i.trip && i.cachee && i.destination;
-    const quoi = voyageAmis ? "au voyage à " + i.destination : "dans " + i.band;
-    $("band").innerHTML = esc(who) + " t'invite<br>" + esc(quoi);
+    const quoi = voyageAmis ? L("au voyage à ", "on the trip to ") + i.destination : L("dans ", "to ") + i.band;
+    $("band").innerHTML = esc(who) + L(" t'invite<br>", " invites you<br>") + esc(quoi);
     const d = voyageAmis ? dates(i.debut, i.fin) : "";
     $("dates").textContent = d; $("dates").classList.toggle("hide", !d);
     // Qui est déjà dedans : prénoms seulement (5 au plus), l'invitant en premier
@@ -147,10 +169,15 @@ else {
     $("dots").innerHTML = names.slice(0, 4).map(n => { const [fond, encre] = ton(n);
       return `<b style="background:${fond};color:${encre}">${esc(n.charAt(0).toUpperCase())}</b>`; }).join("");
     // « Octave, Karim et 2 autres sont déjà dedans » (sans répéter celui qui invite), comme dans l'app
-    $("meta").textContent = (i.members <= 1 || !shown.length) ? "Tu seras parmi les premiers"
+    $("meta").textContent = EN
+      ? ((i.members <= 1 || !shown.length) ? "You'll be one of the first"
+        : (others > 0 ? shown.join(", ") + ` and ${others} other${others > 1 ? "s" : ""}` : shown.join(" and "))
+          + (shown.length + Math.max(others, 0) > 1 ? " are already in" : " is already in"))
+      : (i.members <= 1 || !shown.length) ? "Tu seras parmi les premiers"
       : (others > 0 ? shown.join(", ") + ` et ${others} autre${others > 1 ? "s" : ""}` : shown.join(" et "))
         + (shown.length + Math.max(others, 0) > 1 ? " sont déjà dedans" : " est déjà dedans");
-    document.title = voyageAmis ? who + " t'invite " + quoi + " · Youhou" : who + " t'invite dans « " + i.band + " » · Youhou";
+    document.title = EN ? who + " invites you " + quoi + " · Youhou"
+      : voyageAmis ? who + " t'invite " + quoi + " · Youhou" : who + " t'invite dans « " + i.band + " » · Youhou";
   })
   .catch(() => fail());
 }

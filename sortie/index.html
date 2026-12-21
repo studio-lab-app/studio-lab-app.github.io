@@ -136,16 +136,16 @@ h3 { font-size: 21px; font-weight: 800; letter-spacing: -.4px; margin: 24px 0 10
       <div class="lieu hide" id="place">
         <span class="pin" aria-hidden="true"><svg width="14" height="18" viewBox="0 0 14 18"><path d="M7 17s6-6.2 6-10A6 6 0 0 0 1 7c0 3.8 6 10 6 10z" fill="#FF7A3D"/><circle cx="7" cy="7" r="2.3" fill="#fff"/></svg></span>
         <div class="txt"><b id="pname"></b><small id="paddr"></small></div>
-        <a class="iti" id="route" target="_blank" rel="noopener">Itinéraire</a>
+        <a class="iti" id="route" target="_blank" rel="noopener" data-en="Directions">Itinéraire</a>
       </div>
 
       <h3 class="d" id="ask"></h3>
-      <input class="champ" id="name" placeholder="Ton prénom" maxlength="40" autocomplete="given-name">
+      <input class="champ" id="name" placeholder="Ton prénom" data-en-ph="Your first name" maxlength="40" autocomplete="given-name">
       <div id="single" class="hide">
         <div class="seg">
-          <button data-a="yes">Je viens</button>
-          <button data-a="maybe">Peut-être</button>
-          <button data-a="no">Non</button>
+          <button data-a="yes" data-en="I'm in">Je viens</button>
+          <button data-a="maybe" data-en="Maybe">Peut-être</button>
+          <button data-a="no" data-en="No">Non</button>
         </div>
       </div>
       <div id="plans" class="hide"></div>
@@ -154,39 +154,50 @@ h3 { font-size: 21px; font-weight: 800; letter-spacing: -.4px; margin: 24px 0 10
       <div id="who"></div>
 
       <div class="app hide" id="app">
-        <b>Avec l'app, tu as la soirée et l'album.</b>
-        <small>« En route », « Je suis là » et les photos de la soirée.</small>
+        <b data-en="With the app, you get the night and the album.">Avec l'app, tu as la soirée et l'album.</b>
+        <small data-en="“On my way”, “I'm here” and the photos of the night.">« En route », « Je suis là » et les photos de la soirée.</small>
         <div class="btns">
-          <a class="installer" id="installer" href="#">Installer Youhou</a>
-          <a class="ouvrir" id="ouvrir" href="#">Ouvrir dans l'app</a>
+          <a class="installer" id="installer" href="#" data-en="Get Youhou">Installer Youhou</a>
+          <a class="ouvrir" id="ouvrir" href="#" data-en="Open in the app">Ouvrir dans l'app</a>
         </div>
-        <small id="prive" class="prive hide">Youhou est en test privé : demande à la personne qui t'a envoyé le lien de t'ajouter au test. Ensuite, reviens ici et touche « Ouvrir dans l'app ».</small>
+        <small id="prive" class="prive hide" data-en="Youhou is in private testing: ask the person who sent you the link to add you to the test. Then come back here and tap “Open in the app”.">Youhou est en test privé : demande à la personne qui t'a envoyé le lien de t'ajouter au test. Ensuite, reviens ici et touche « Ouvrir dans l'app ».</small>
       </div>
 
-      <p class="pied">Pas besoin d'installer l'app pour répondre.</p>
+      <p class="pied" data-en="No need to install the app to reply.">Pas besoin d'installer l'app pour répondre.</p>
     </div>
   </div>
 
   <!-- Point 162 : le lien d'un +1 retiré (ou d'une sortie annulée) : seulement cette phrase, sans la sortie ni le lieu -->
   <div id="perime" class="hide err-page">
     <div class="logo d" aria-label="Youhou">youh<i></i>u</div>
-    <h1 class="titre d">Cette invitation n'est plus valable</h1>
+    <h1 class="titre d" data-en="This invitation is no longer valid">Cette invitation n'est plus valable</h1>
   </div>
 
   <div id="ko" class="hide err-page">
     <div class="logo d" aria-label="Youhou">youh<i></i>u</div>
-    <p class="qui">Oups</p>
-    <h1 class="titre d">Cette sortie n'existe plus</h1>
-    <p class="detail">Elle a peut-être été annulée. Demande un nouveau lien à la personne qui l'a proposée.</p>
+    <p class="qui" data-en="Oops">Oups</p>
+    <h1 class="titre d" data-en="This plan no longer exists">Cette sortie n'existe plus</h1>
+    <p class="detail" data-en="It may have been cancelled. Ask the person who suggested it for a new link.">Elle a peut-être été annulée. Demande un nouveau lien à la personne qui l'a proposée.</p>
   </div>
 </main>
-<p class="heberge">Pages hébergées par GitHub Pages : GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. Contact : <a href="https://support.github.com/contact">support.github.com/contact</a>.</p>
+<p class="heberge" data-en-html="Pages hosted by GitHub Pages: GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States. Contact: &lt;a href=&quot;https://support.github.com/contact&quot;&gt;support.github.com/contact&lt;/a&gt;.">Pages hébergées par GitHub Pages : GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. Contact : <a href="https://support.github.com/contact">support.github.com/contact</a>.</p>
 
 <script>
 // Seule la clé PUBLIQUE est ici : elle n'ouvre que les fonctions de la page invité (rien d'autre dans la base).
 const SUPABASE = "https://bjisfgctqhpyttuugwpy.supabase.co";
 const KEY = "sb_publishable_IsHpDsR5AxialEX49HvbEw_gaTUX8NP";
 const $ = id => document.getElementById(id);
+// Point 477 : la page suit la langue du téléphone de l'invité : français si le téléphone est en français, anglais sinon
+// (les titres, prénoms, lieux et noms de bande écrits par les membres ne sont jamais traduits)
+const EN = !/^fr\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "fr");
+const L = (fr, en) => EN ? en : fr;
+if (EN) {
+  document.documentElement.lang = "en";
+  document.querySelectorAll("[data-en]").forEach(e => { e.textContent = e.dataset.en; });
+  document.querySelectorAll("[data-en-html]").forEach(e => { e.innerHTML = e.dataset.enHtml; });
+  document.querySelectorAll("[data-en-ph]").forEach(e => { e.placeholder = e.dataset.enPh; });
+  document.title = "Are you in? · Youhou";
+}
 const share = (new URLSearchParams(location.search).get("s") || "").replace(/[^a-z0-9]/gi, "").toLowerCase();
 let data = null, mine = null;
 
@@ -213,6 +224,8 @@ function heure(d, tz) {
   const p = Object.fromEntries(new Intl.DateTimeFormat("fr-FR", { hour: "numeric", minute: "numeric", hourCycle: "h23", timeZone: tz })
     .formatToParts(d).map(x => [x.type, x.value]));
   const h = Number(p.hour), m = Number(p.minute);
+  // Anglais : « 5 pm », « 7:30 pm », « 12 am »
+  if (EN) { const h12 = h % 12 || 12, ap = h < 12 ? "am" : "pm"; return m === 0 ? `${h12} ${ap}` : `${h12}:${String(m).padStart(2, "0")} ${ap}`; }
   return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, "0")}`;
 }
 // Point 415 : « mardi 15 décembre · 17 h » (le point plus clair), comme la maquette
@@ -220,7 +233,7 @@ function when(iso, tz) {
   if (!iso) return "";
   const d = new Date(iso);
   tz = tz || "Europe/Paris";
-  return esc(d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: tz })) + " <span>·</span> " + esc(heure(d, tz));
+  return esc(d.toLocaleDateString(EN ? "en-GB" : "fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: tz })) + " <span>·</span> " + esc(heure(d, tz));
 }
 
 // Les ronds sans photo : les 5 tons de l'app (encre, sable, abricot, cerise douce, brume), choisis par le même mélange (djb2)
@@ -237,8 +250,8 @@ function ton(nom) {
 function rond(a) {
   const [fond, encre] = ton(a.name || "?");
   const initiale = esc((String(a.name || "?").trim()[0] || "?").toUpperCase());
-  const nom = a.moi ? "Toi" : esc(a.name);
-  return `<div class="r"><span class="c${a.guest ? " pt" : ""}" style="background:${fond};color:${encre}">${initiale}${a.org ? '<span class="org">organise</span>' : ""}</span>`
+  const nom = a.moi ? L("Toi", "You") : esc(a.name);
+  return `<div class="r"><span class="c${a.guest ? " pt" : ""}" style="background:${fond};color:${encre}">${initiale}${a.org ? '<span class="org">' + L("organise", "hosting") + '</span>' : ""}</span>`
     + `<span class="nom">${nom}</span>${a.moi && plusInfo ? "<em>+1</em>" : ""}</div>`;
 }
 
@@ -249,20 +262,20 @@ function render() {
   // Point 173 : la sortie passée (terminée, ou 6 h après le début) : les réponses sont figées, plus de boutons
   const passe = o.status !== "cancelled" && (o.status === "done" || (o.starts_at && Date.now() > new Date(o.starts_at).getTime() + 6 * 3600e3));
   // Les étapes, comme dans l'app ; « Qui vient ? » (le cas ordinaire) n'a plus d'étiquette (point 415)
-  const etat = passe ? "C'est passé" : o.reserved ? "Réservée" : closed ? "Confirmée" : (single ? "" : "Vote en cours");
+  const etat = passe ? L("C'est passé", "Past") : o.reserved ? L("Réservée", "Booked") : closed ? L("Confirmée", "Confirmed") : (single ? "" : L("Vote en cours", "Vote in progress"));
   $("etat").textContent = etat; $("etat").classList.toggle("hide", !etat);
-  const hote = o.host || "Quelqu'un";
+  const hote = o.host || L("Quelqu'un", "Someone");
   // Point 415 : le lien d'un +1 : « +1 d'Antoine », « Antoine t'emmène ». Une sortie « Juste des amis » : « Antoine t'invite »,
   // jamais le nom de sa petite bande cachée (la base ne le donne plus, 0271). Une sortie de bande : « Antoine propose à Brothers »
   const par = (plusInfo && plusInfo.par) || hote;
   $("cap").classList.toggle("hide", !plusInfo);
-  $("capTxt").textContent = (/^[aeiouyéèêâîôûh]/i.test(par) ? "+1 d'" : "+1 de ") + par;
-  $("qui").textContent = plusInfo ? `${par} t'emmène` : (o.cachee || !o.band) ? `${hote} t'invite` : `${hote} propose à ${o.band}`;
+  $("capTxt").textContent = EN ? `${par}'s +1` : (/^[aeiouyéèêâîôûh]/i.test(par) ? "+1 d'" : "+1 de ") + par;
+  $("qui").textContent = plusInfo ? L(`${par} t'emmène`, `${par} is bringing you`) : (o.cachee || !o.band) ? L(`${hote} t'invite`, `${hote} invites you`) : L(`${hote} propose à ${o.band}`, `${hote} suggests to ${o.band}`);
   $("title").textContent = o.title;
   $("title").classList.toggle("long", o.title.length > 28 && o.title.length <= 60);
   $("title").classList.toggle("tres-long", o.title.length > 60);
   // Réservé : l'heure et le nombre de personnes (jamais le nom de la réservation)
-  $("when").innerHTML = when(o.starts_at, o.fuseau) + (o.reserved && o.reserved.size ? ` <span>·</span> réservé pour ${o.reserved.size} personne${o.reserved.size > 1 ? "s" : ""}` : "");
+  $("when").innerHTML = when(o.starts_at, o.fuseau) + (o.reserved && o.reserved.size ? ` <span>·</span> ` + (EN ? `booked for ${o.reserved.size} ${o.reserved.size > 1 ? "people" : "person"}` : `réservé pour ${o.reserved.size} personne${o.reserved.size > 1 ? "s" : ""}`) : "");
   // Anciennes sorties à un plan : le lieu ou le détail était écrit à la main dans le premier plan
   const legacy = single && !o.detail && !o.place && o.options.length ? o.options[0].label : "";
   $("detail").textContent = o.detail || legacy;
@@ -273,7 +286,8 @@ function render() {
     $("place").classList.remove("hide");
     $("pname").textContent = o.place.name + (o.place.ville ? ` · ${o.place.ville}` : "");
     $("paddr").textContent = o.place.address
-      || (plusInfo ? "L'adresse s'affiche quand tu as répondu « Je viens »." : `L'adresse sera donnée par ${o.place.donnee_par || o.host || "la personne qui organise"}.`);
+      || (plusInfo ? L("L'adresse s'affiche quand tu as répondu « Je viens ».", "The address shows once you've replied “I'm in”.")
+                   : L(`L'adresse sera donnée par ${o.place.donnee_par || o.host || "la personne qui organise"}.`, `${o.place.donnee_par || o.host || "The host"} will share the address.`));
     const ok = o.place.lat != null && o.place.lng != null;
     $("route").classList.toggle("hide", !ok);
     // Aux coordonnées, jamais par le nom (« Chez Karim » n'est pas un lieu à chercher)
@@ -297,7 +311,7 @@ function render() {
   $("name").classList.toggle("hide", !!plusInfo);
 
   if (single) {
-    $("ask").textContent = passe ? "La sortie est passée" : plusInfo ? `Tu viens, ${plusInfo.prenom} ?` : "Tu viens ?";
+    $("ask").textContent = passe ? L("La sortie est passée", "This plan is over") : plusInfo ? L(`Tu viens, ${plusInfo.prenom} ?`, `Are you in, ${plusInfo.prenom}?`) : L("Tu viens ?", "Are you in?");
     if (passe) { $("single").classList.add("hide"); $("name").classList.add("hide"); }
     else $("single").classList.remove("hide");
     // Ma réponse : ma ligne (« moi », 0271), sinon mon prénom (une base sans la 0271)
@@ -306,7 +320,7 @@ function render() {
     const parNom = !moi && me && o.answers.find(a => a.guest && a.name.trim().toLowerCase() === me);
     mine = moi ? moi.answer : parNom ? parNom.answer : mine;
     document.querySelectorAll("#single button").forEach(b => b.classList.toggle("on", b.dataset.a === mine));
-    const groupes = [["yes", "Qui vient"], ["maybe", "Peut-être"], ["no", "Ne viennent pas"]];
+    const groupes = [["yes", L("Qui vient", "Who's in")], ["maybe", L("Peut-être", "Maybe")], ["no", L("Ne viennent pas", "Can't make it")]];
     $("who").innerHTML = groupes.map(([k, titre]) => {
       // L'organisateur en premier (« organise » sous son rond)
       const qui = o.answers.filter(a => a.answer === k).map(a => ({ ...a, org: a.org ?? (!a.guest && a.name === o.host) }))
@@ -314,7 +328,7 @@ function render() {
       return qui.length ? `<div class="lab">${titre} · ${qui.length}</div><div class="ronds">${qui.map(rond).join("")}</div>` : "";
     }).join("") + total();
   } else {
-    $("ask").textContent = closed ? "L'idée choisie" : "Vote pour ton idée";
+    $("ask").textContent = closed ? L("L'idée choisie", "The chosen idea") : L("Vote pour ton idée", "Vote for your idea");
     $("plans").classList.remove("hide");
     const somme = Math.max(1, o.options.reduce((s, x) => s + x.votes, 0));
     const best = Math.max(...o.options.map(x => x.votes));
@@ -340,7 +354,9 @@ function render() {
 function total() {
   const o = data, m = o.members || 0, p = o.pending || 0;
   if (m <= 1 || o.cachee || !o.band) return "";
-  const line = p === 0 ? `Toute la bande a répondu (${m} membres)`
+  const line = EN ? (p === 0 ? `The whole group has replied (${m} members)`
+                             : `${p} of ${m} ${esc(o.band)} members ${p > 1 ? "haven't" : "hasn't"} replied yet`)
+             : p === 0 ? `Toute la bande a répondu (${m} membres)`
              : `${p} membre${p > 1 ? "s" : ""} de ${esc(o.band)} sur ${m} ${p > 1 ? "n'ont" : "n'a"} pas encore répondu`;
   return `<p class="reste">${line}</p>`;
 }
@@ -350,7 +366,7 @@ function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<"
 function needName() {
   if (plusInfo) return plusInfo.prenom;
   const n = $("name").value.trim();
-  if (!n) { $("msg").textContent = "Écris d'abord ton prénom."; $("name").focus(); return null; }
+  if (!n) { $("msg").textContent = L("Écris d'abord ton prénom.", "Type your first name first."); $("name").focus(); return null; }
   store.set("prenom", n);
   return n;
 }
@@ -364,7 +380,7 @@ async function answer(a) {
     else await rpc("outing_guest_respond", { share, name: n, answer: a, cle, plus: plus.length === 32 ? plus : null });
     await load();
   } catch (e) {
-    $("msg").textContent = /terminée/.test(String(e && e.message || "")) ? "La sortie est passée : les réponses sont figées." : "Impossible d'enregistrer. Réessaie.";
+    $("msg").textContent = /terminée/.test(String(e && e.message || "")) ? L("La sortie est passée : les réponses sont figées.", "This plan is over: replies are locked.") : L("Impossible d'enregistrer. Réessaie.", "Couldn't save. Try again.");
     if (/terminée/.test(String(e && e.message || ""))) await load();
   }
 }
@@ -376,7 +392,7 @@ async function vote(id) {
   try {
     await rpc("outing_guest_vote", { share, option: id, name: n, cle });
     await load();
-  } catch (e) { $("msg").textContent = "Le vote est fermé ou impossible. Réessaie."; }
+  } catch (e) { $("msg").textContent = L("Le vote est fermé ou impossible. Réessaie.", "Voting is closed or failed. Try again."); }
 }
 
 document.querySelectorAll("#single button").forEach(b => b.onclick = () => answer(b.dataset.a));
