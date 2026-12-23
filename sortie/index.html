@@ -139,6 +139,7 @@ h3 { font-size: 21px; font-weight: 800; letter-spacing: -.4px; margin: 24px 0 10
 
       <h3 class="d" id="ask"></h3>
       <input class="champ" id="name" placeholder="Ton prénom" data-en-ph="Your first name" maxlength="40" autocomplete="given-name">
+      <p class="reste hide" id="ailleurs" data-en="Already answered from another phone">Réponse déjà donnée depuis un autre téléphone</p>
       <div id="single" class="hide">
         <div class="seg">
           <button data-a="yes" data-en="I'm in">Je viens</button>
@@ -161,7 +162,7 @@ h3 { font-size: 21px; font-weight: 800; letter-spacing: -.4px; margin: 24px 0 10
         <small id="prive" class="prive hide" data-en="Youhou is in private testing: ask the person who sent you the link to add you to the test. Then come back here and tap “Open in the app”.">Youhou est en test privé : demande à la personne qui t'a envoyé le lien de t'ajouter au test. Ensuite, reviens ici et touche « Ouvrir dans l'app ».</small>
       </div>
 
-      <p class="pied" data-en="No need to install the app to reply.">Pas besoin d'installer l'app pour répondre.</p>
+      <p class="pied" id="pied" data-en="No need to install the app to reply.">Pas besoin d'installer l'app pour répondre.</p>
     </div>
   </div>
 
@@ -248,7 +249,9 @@ function ton(nom) {
 function rond(a) {
   const [fond, encre] = ton(a.name || "?");
   const initiale = esc((String(a.name || "?").trim()[0] || "?").toUpperCase());
-  const nom = a.moi ? L("Toi", "You") : esc(a.name);
+  // Point 478 bis : sur un autre téléphone que celui qui garde le lien, ce rond n'est pas « Toi »
+  const toi = a.moi && !(plusInfo && plusInfo.garde === false);
+  const nom = toi ? L("Toi", "You") : esc(a.name);
   return `<div class="r"><span class="c${a.guest ? " pt" : ""}" style="background:${fond};color:${encre}">${initiale}${a.org ? '<span class="org">' + L("organise", "hosting") + '</span>' : ""}</span>`
     + `<span class="nom">${nom}</span>${a.moi && plusInfo ? "<em>+1</em>" : ""}</div>`;
 }
@@ -312,6 +315,15 @@ function render() {
     $("ask").textContent = passe ? L("La sortie est passée", "This plan is over") : plusInfo ? L(`Tu viens, ${plusInfo.prenom} ?`, `Are you in, ${plusInfo.prenom}?`) : L("Tu viens ?", "Are you in?");
     if (passe) { $("single").classList.add("hide"); $("name").classList.add("hide"); }
     else $("single").classList.remove("hide");
+    // Point 478 bis : un autre téléphone garde le lien de ce +1 : sa réponse, sans boutons
+    const ailleurs = !passe && plusInfo && plusInfo.garde === false;
+    $("ailleurs").classList.toggle("hide", !ailleurs);
+    if (ailleurs) {
+      const rep = { accepted: L("Je viens", "I'm in"), maybe: L("Peut-être", "Maybe"), declined: L("Non", "No") }[plusInfo.status] || "";
+      $("ask").textContent = L(`${plusInfo.prenom} a répondu : ${rep}`, `${plusInfo.prenom} answered: ${rep}`);
+      $("single").classList.add("hide");
+    }
+    $("pied").classList.toggle("hide", !!ailleurs);
     // Ma réponse : ma ligne (« moi », 0271), sinon mon prénom (une base sans la 0271)
     const moi = o.answers.find(a => a.moi);
     const me = ($("name").value || "").trim().toLowerCase();
@@ -374,10 +386,12 @@ async function answer(a) {
   mine = a; render();
   $("msg").textContent = "";
   try {
-    if (plusInfo) await rpc("plus_un_repond", { lien: plus, answer: a });
+    if (plusInfo) await rpc("plus_un_repond", { lien: plus, answer: a, cle });
     else await rpc("outing_guest_respond", { share, name: n, answer: a, cle, plus: plus.length === 32 ? plus : null });
     await load();
   } catch (e) {
+    // Point 478 bis : un autre téléphone garde ce lien : la page passe en lecture, sans message rouge
+    if (/Réponse déjà donnée/.test(String(e && e.message || ""))) { plusInfo = null; await load(); return; }
     $("msg").textContent = /terminée/.test(String(e && e.message || "")) ? L("La sortie est passée : les réponses sont figées.", "This plan is over: replies are locked.") : L("Impossible d'enregistrer. Réessaie.", "Couldn't save. Try again.");
     if (/terminée/.test(String(e && e.message || ""))) await load();
   }
@@ -400,8 +414,8 @@ $("name").addEventListener("input", () => { $("msg").textContent = ""; });
 // navigateur (ou le lien personnel du +1) : une fois connecté, l'app rattache la réponse au compte, une seule fois.
 function carteApp() {
   // Après « Non », rien à ouvrir dans l'app ; la sortie passée garde la carte (l'album)
-  if (!mine || mine === "no") return $("app").classList.add("hide");
-  $("ouvrir").href = plusInfo ? `sorties://sortie?s=${share}&p=${plus}` : `sorties://sortie?s=${share}&c=${cle}`;
+  if (!mine || mine === "no" || (plusInfo && plusInfo.garde === false)) return $("app").classList.add("hide");
+  $("ouvrir").href = plusInfo ? `sorties://sortie?s=${share}&p=${plus}&c=${cle}` : `sorties://sortie?s=${share}&c=${cle}`;
   $("app").classList.remove("hide");
 }
 $("installer").onclick = e => { e.preventDefault(); $("prive").classList.remove("hide"); };
@@ -412,7 +426,7 @@ function perime() {
 async function load() {
   if (plus.length === 32 && !plusInfo) {
     // Une vraie erreur (réseau) reste une erreur ; seul « ce code n'existe plus » donne la page « plus valable »
-    plusInfo = await rpc("plus_un_public", { lien: plus });
+    plusInfo = await rpc("plus_un_public", { lien: plus, cle }).catch(() => rpc("plus_un_public", { lien: plus }));   // point 478 bis : « garde »
     if (!(plusInfo && plusInfo.prenom)) { plusInfo = null; return perime(); }   // point 162 : +1 retiré : rien de la sortie
   }
   // Le lien personnel d'un +1 (point 199 : l'adresse d'un domicile seulement pour lui, après son « Je viens ») ; le code de ce
