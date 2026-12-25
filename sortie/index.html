@@ -253,7 +253,7 @@ function rond(a) {
   const toi = a.moi && !(plusInfo && plusInfo.garde === false);
   const nom = toi ? L("Toi", "You") : esc(a.name);
   return `<div class="r"><span class="c${a.guest ? " pt" : ""}" style="background:${fond};color:${encre}">${initiale}${a.org ? '<span class="org">' + L("organise", "hosting") + '</span>' : ""}</span>`
-    + `<span class="nom">${nom}</span>${a.moi && plusInfo ? "<em>+1</em>" : ""}</div>`;
+    + `<span class="nom">${nom}</span>${a.moi && plusInfo && !plusInfo.par_lien ? "<em>+1</em>" : ""}</div>`;
 }
 
 function render() {
@@ -269,9 +269,12 @@ function render() {
   // Point 415 : le lien d'un +1 : « +1 d'Antoine », « Antoine t'emmène ». Une sortie « Juste des amis » : « Antoine t'invite »,
   // jamais le nom de sa petite bande cachée (la base ne le donne plus, 0271). Une sortie de bande : « Antoine propose à Brothers »
   const par = (plusInfo && plusInfo.par) || hote;
-  $("cap").classList.toggle("hide", !plusInfo);
+  // Point 492 : invité « par lien » à une sortie « Juste des amis » (par son prénom, sans l'app) : « Antoine t'invite »,
+  // jamais « +1 d'Antoine » ni « t'emmène » (ce n'est pas un +1)
+  const parLien = !!(plusInfo && plusInfo.par_lien);
+  $("cap").classList.toggle("hide", !plusInfo || parLien);
   $("capTxt").textContent = EN ? `${par}'s +1` : (/^[aeiouyéèêâîôûh]/i.test(par) ? "+1 d'" : "+1 de ") + par;
-  $("qui").textContent = plusInfo ? L(`${par} t'emmène`, `${par} is bringing you`) : (o.cachee || !o.band) ? L(`${hote} t'invite`, `${hote} invites you`) : L(`${hote} propose à ${o.band}`, `${hote} suggests to ${o.band}`);
+  $("qui").textContent = parLien ? L(`${par} t'invite`, `${par} invites you`) : plusInfo ? L(`${par} t'emmène`, `${par} is bringing you`) : (o.cachee || !o.band) ? L(`${hote} t'invite`, `${hote} invites you`) : L(`${hote} propose à ${o.band}`, `${hote} suggests to ${o.band}`);
   $("title").textContent = o.title;
   $("title").classList.toggle("long", o.title.length > 28 && o.title.length <= 60);
   $("title").classList.toggle("tres-long", o.title.length > 60);
